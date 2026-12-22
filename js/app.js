@@ -42,7 +42,7 @@ const AV=['🦚','🐯','🦁','🐼','🦊','🐬','🦉','🚀','🧙','🐲']
 function setup(){sa=st.a;sc=st.c||'6';say('पहले अपना उपनाम चुनो! 🦚');$('#m').innerHTML=`<div class="card"><h2>अवतार चुनो</h2><div class="seg">${AV.map(a=>`<button class="chip ${a==sa?'on':''}" data-av="${a}" style="font-size:24px">${a}</button>`).join('')}</div><h2>अपना उपनाम लिखो</h2><input id="pn" maxlength="14" value="${st.n}" placeholder="जैसे: संस्कृत-शेर"><small>असली पूरा नाम, फोन नंबर या पता न लिखें।</small><h2>कक्षा चुनो</h2><div class="seg">${['6','7','8','9','all'].map(c=>`<button class="chip ${sc==c?'on':''}" data-cl="${c}">${c=='all'?'सभी':c=='9'?'९-१०':'कक्षा '+c}</button>`).join('')}</div><button class="btn" data-go="1">🚀 शुरू करो</button></div>`}
 function clean(s){return s.replace(/https?:\S+|\S+@\S+|\d{5,}/g,'').replace(/[<>&"'`]/g,'').trim().slice(0,14)}
 $('#m').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.k){kind=b.dataset.k;home()}else if(b.dataset.c){cls=st.c=b.dataset.c;save();home()}else if(b.dataset.g){st.n=($('#nm').value||'').trim()||st.n||'दोस्त';save();launch(b.dataset.g)}
+ if(b.dataset.k){kind=b.dataset.k;home()}else if(b.dataset.c){cls=st.c=b.dataset.c;save();home()}else if(b.dataset.g){launch(b.dataset.g)}
  else if(b.dataset.home)home();else if(b.dataset.again)launch(b.dataset.again);else if(b.dataset.bk){bk=b.dataset.bk;book()}else if(b.dataset.bw!=null){bw=+b.dataset.bw;book()}else if(b.dataset.bc){bcl=b.dataset.bc;bw=0;book()}});
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{stop();tab=b.dataset.t;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));({h:home,b:book,l:board})[tab]()});
 // ---------- falling engine

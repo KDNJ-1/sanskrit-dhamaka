@@ -11,6 +11,13 @@
         }
       } }
     },
+    "teams": {
+      ".read": "auth != null",
+      "$cls": { "$team": {
+        ".write": "auth != null",
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000 && (!data.exists() || newData.val() - data.val() <= 1000)"
+      } }
+    },
     "chat": {
       ".read": "auth != null",
       "$cls": {

@@ -25,6 +25,11 @@ if (CONFIG && CONFIG.apiKey && !CONFIG.apiKey.startsWith('PASTE')) {
           const rows = []; snap.forEach(c => { rows.push(c.val()); }); cb(rows);
         });
       },
+      addTeam(cls, team, s) { F.runTransaction(F.ref(d, `teams/${cls}/${team}`), cur => (cur || 0) + s).catch(() => {}); },
+      watchTeams(cls, cb) {
+        const E = { 'अग्नि': '🔥', 'जल': '💧', 'वायु': '🌪️', 'पृथ्वी': '🌍' };
+        return F.onValue(F.ref(d, `teams/${cls}`), snap => { const v = snap.val() || {}; cb(Object.keys(E).map(k => ({ n: k, e: E[k], s: v[k] || 0 })).sort((a, b) => b.s - a.s)); });
+      },
       watchFree(cb) { return F.onValue(F.ref(d, 'settings/freeChat'), s => { NET.free = s.val() === true; cb(); }); },
       send(cls, o) {
         const p = prof(); const m = { u: uid, n: p.n || '?', a: p.a || '🦚', ts: F.serverTimestamp() };

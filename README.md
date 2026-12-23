@@ -7,6 +7,8 @@
 | | |
 |---|---|
 | 🎮 8 games | सुर-टाइल्स (piano tiles) · बबल-पॉप · फटाफट · जोड़ी-मिलाओ · लिङ्ग-छाँटो · विभक्ति-ब्लास्ट · 📅 आज की चुनौती · 📒 गलतियों की कॉपी |
+| 🎯 शब्द-तोप (Word Cannon) | तोप में आया रूप सही तालिका की बाल्टी में दागो |
+| 📲 Installable app | Android Chrome में "ऐप इंस्टॉल करो" / Add to Home Screen; ऑफ़लाइन चलता है; नया संस्करण आने पर अपने-आप सूचना |
 | 🎓 Class mode | कक्षा 6 / 7 / 8 / 9-10 / सभी: शब्द और धातु कक्षा के पाठ्यक्रम (पोस्टर) के अनुसार फ़िल्टर होते हैं |
 | ✏️ Pen name + avatar | असली नाम की जगह उपनाम और अवतार (फ़ोन नंबर/लिंक अपने-आप हटते हैं) |
 | 🏆 Real-time leaderboard | कक्षा-वार, खेल-वार, कुल और रोज़ाना (Firebase) |
@@ -60,3 +62,23 @@ See `data/errata.json` (also shown inside the app → 📖 पाठ → bottom)
 
 ## 🗂 Structure
 `index.html` · `css/style.css` · `js/app.js` (games) · `js/net.js` (Firebase) · `js/data.js` (generated) · `data/*.json` · `firebase/database.rules.json` · `.github/workflows/pages.yml`
+
+## 🎮 Games (Sanskrit name · English)
+**आर्केड:** सप्तस्वर (Piano Tiles) · बुद्बुद-विस्फोट (Bubble Burst) · शब्द-तोप (Word Cannon) · शीघ्रम् (Rapid Fire) · विभक्ति-विस्फोट (Case Blast)
+**पहेली:** सारणी-संयोजन (Table Builder: unscramble a table) · त्रिलिङ्ग-मेलन (Gender Trio) · युग्म-मेलन (Match Up) · लिङ्ग-विवेक (Gender Sorter) · दोष-दर्शन (Spot the Mistake) · सारणी-दौड़ (Table Race) · श्रवण-पहचान (Listen & Pick)
+**अभ्यास:** दैनिक-चुनौती (Daily Challenge) · भूल-पुस्तिका (Mistake Book) · स्मृति-पत्र (Flashcards)
+
+## 🏅 Levels, ranks, classes, teams
+- **Class steps:** कक्षा ६ प्रथम-सोपान · ७ द्वितीय · ८ तृतीय · ९-१० चतुर्थ.
+- **Levels inside a game:** 🌱 अंकुर → 🌼 कलिका → 🌸 पुष्प → 🍎 फल → 🌳 वृक्ष (rise automatically; the student also picks the base speed).
+- **Ranks by total XP:** 🎒 छात्र (0) → 📘 शिष्य (200) → 🎓 विद्वान् (600) → 📜 पण्डित (1500) → 🕉️ आचार्य (3500). Edit `RKS` in `js/app.js`.
+- **Teams:** अग्नि 🔥 · जल 💧 · वायु 🌪️ · पृथ्वी 🌍. Every score adds to the team total (Board → 🛡️ दल).
+
+## 🧹 Admin: resetting from the Firebase website
+Firebase console → your project → **Realtime Database → Data**:
+1. **Reset the leaderboard:** hover over `lb` → click ✕ → confirm. For one class only, open `lb` and delete `lb/6` (or 7, 8, 9, all).
+2. **Reset team scores:** delete `teams` (or `teams/6`).
+3. **Clear chat:** delete `chat` (or one message).
+4. **Allow typing in chat:** add `settings` → `freeChat` = `true` (delete it to go back to preset messages only).
+5. **Remove one student's score:** `lb/<class>/<game>/<uid>` (look at the `n` field for the pen name).
+Students' own phones keep a private copy of their personal best; it does not affect the shared board.

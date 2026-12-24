@@ -5,5 +5,6 @@ export const CONFIG = {
   authDomain: "YOUR_PROJECT.firebaseapp.com",
   databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
   projectId: "YOUR_PROJECT",
-  appId: "PASTE_APP_ID"
+  appId: "PASTE_APP_ID",
+  requireCode: true   // students must enter the join code you give them (set false to allow open play)
 };

@@ -12,16 +12,18 @@ if (CONFIG && CONFIG.apiKey && !CONFIG.apiKey.startsWith('PASTE')) {
     const rows = snap => { const a = []; snap.forEach(c => { a.push({ ...c.val(), id: c.key, u: c.key }); }); return a; };
     Object.assign(window.NET, {
       live: true, uid, req: CONFIG.requireCode !== false,
-      submit({ cls, game, score, total, n, a }) {
-        F.runTransaction(F.ref(d, `lb/${cls}/${game}/${uid}`), cur => (cur && cur.s >= score) ? undefined : { n, a, s: score, t: Date.now() }).catch(() => {});
-        F.set(F.ref(d, `lb/${cls}/total/${uid}`), { n, a, s: total, t: Date.now() }).catch(() => {});
+      submit({ cls, game, score, total, n, a, k }) {
+        F.runTransaction(F.ref(d, `lb/${cls}/${game}/${uid}`), cur => (cur && cur.s >= score) ? undefined : { n, a, k: k || '', s: score, t: Date.now() }).catch(() => {});
+        F.set(F.ref(d, `lb/${cls}/total/${uid}`), { n, a, k: k || '', s: total, t: Date.now() }).catch(() => {});
       },
-      watchLB(cls, game, cb) { return F.onValue(F.query(F.ref(d, `lb/${cls}/${game}`), F.orderByChild('s'), F.limitToLast(10)), s => cb(rows(s).reverse())); },
+      watchLB(cls, game, cb) {
+        if (cls === '*') { const data = {}, us = ['6', '7', '8', '9', 'all'].map(c => F.onValue(F.query(F.ref(d, `lb/${c}/${game}`), F.orderByChild('s'), F.limitToLast(40)), s => { data[c] = rows(s).map(x => ({ ...x, c })); cb(Object.values(data).flat().sort((a, b) => b.s - a.s)); })); return () => us.forEach(u => u()); }
+        return F.onValue(F.query(F.ref(d, `lb/${cls}/${game}`), F.orderByChild('s'), F.limitToLast(40)), s => cb(rows(s).reverse())); },
       watchChat(cls, cb) { return F.onValue(F.query(F.ref(d, `chat/${cls}`), F.orderByChild('ts'), F.limitToLast(40)), s => cb(rows(s))); },
       addTeam(cls, team, s) { F.runTransaction(F.ref(d, `teams/${cls}/${team}`), cur => (cur || 0) + s).catch(() => {}); },
       watchTeams(cls, cb) {
         const E = { 'अग्नि': '🔥', 'जल': '💧', 'वायु': '🌪️', 'पृथ्वी': '🌍' };
-        return F.onValue(F.ref(d, `teams/${cls}`), s => { const v = s.val() || {}; cb(Object.keys(E).map(k => ({ n: k, e: E[k], s: v[k] || 0 })).sort((a, b) => b.s - a.s)); });
+        return F.onValue(cls === '*' ? F.ref(d, 'teams') : F.ref(d, `teams/${cls}`), s => { let v = s.val() || {}; if (cls === '*') { const t = {}; Object.values(v).forEach(o => Object.keys(o || {}).forEach(k => { t[k] = (t[k] || 0) + o[k]; })); v = t; } cb(Object.keys(E).map(k => ({ n: k, e: E[k], s: v[k] || 0 })).sort((a, b) => b.s - a.s)); });
       },
       watchFree(cb) { return F.onValue(F.ref(d, 'settings/freeChat'), s => { NET.free = s.val() === true; cb(); }); },
       send(cls, o) {
@@ -55,8 +57,8 @@ if (CONFIG && CONFIG.apiKey && !CONFIG.apiKey.startsWith('PASTE')) {
       async getUsage() { try { return (await F.get(F.ref(d, `usage/${uid}`))).val() || {}; } catch (e) { return {}; } },
       watchNotices(cb) { return F.onValue(F.ref(d, 'notices'), s => cb(rows(s).sort((a, b) => b.ts - a.ts))); },
       watchTourneys(cb) { return F.onValue(F.ref(d, 'tournaments'), s => cb(rows(s))); },
-      watchT(tid, cb) { return F.onValue(F.query(F.ref(d, `tscores/${tid}`), F.orderByChild('s'), F.limitToLast(10)), s => cb(rows(s).reverse())); },
-      submitT(tid, o) { F.runTransaction(F.ref(d, `tscores/${tid}/${uid}`), cur => (cur && cur.s >= o.s) ? undefined : o).catch(() => {}); }
+      watchT(tid, cb) { return F.onValue(F.query(F.ref(d, `tscores/${tid}`), F.orderByChild('s'), F.limitToLast(40)), s => cb(rows(s).reverse())); },
+      submitT(tid, o) { F.runTransaction(F.ref(d, `tscores/${tid}/${uid}`), cur => (cur && cur.s >= o.s) ? undefined : { ...o, k: o.k || '' }).catch(() => {}); }
     });
     if (window.onNet) window.onNet();
     if (document.querySelector('#lb')) document.querySelector('nav button[data-t="l"]').click();

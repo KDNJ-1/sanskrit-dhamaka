@@ -58,7 +58,7 @@ Verbs: वद्, भू, क्रीड्, दृश्, श्रु, पा
 The शतधातु-संग्रह PDF text is garbled when extracted, so it is not imported. Send it as CSV and add it to `data/dhatu.json`.
 
 ### ✅ Corrections made to the PDF data
-See `data/errata.json` (also shown inside the app → 📖 पाठ → bottom). Not changed: हन्सि (sources differ: हन्सि / हंसि).
+See `data/errata.json` (kept for the teacher only; the app does not show it to students). Not changed: हन्सि (sources differ: हन्सि / हंसि).
 
 ## 🗂 Structure
 `index.html` · `css/style.css` · `js/app.js` (games) · `js/net.js` (Firebase) · `js/data.js` (generated) · `data/*.json` · `firebase/database.rules.json` · `.github/workflows/pages.yml`
@@ -82,3 +82,14 @@ Firebase console → your project → **Realtime Database → Data**:
 4. **Allow typing in chat:** add `settings` → `freeChat` = `true` (delete it to go back to preset messages only).
 5. **Remove one student's score:** `lb/<class>/<game>/<uid>` (look at the `n` field for the pen name).
 Students' own phones keep a private copy of their personal best; it does not affect the shared board.
+
+## 📤 Before you send it to students (checklist)
+1. **Offline mode works without Firebase:** scores and time limits stay on each phone. Good for a first release.
+2. **For the live board, notices, tournaments, join codes and your portal:** finish the Firebase steps above, publish `firebase/database.rules.json`, enable *Authentication → Email/Password* (for you) and *Anonymous* (for students).
+3. **Teacher account:** Authentication → Users → Add user (your email + password). Copy its **User UID**. Realtime Database → Data → add `admins` → `<that UID>` = `true`. Then open `admin.html` on your site and log in.
+4. **Students:** Admin → Students → paste `Name, class` lines → print or share each code. Students enter the code once when they set up.
+5. **Fresh start for people who tried the early version:** the app wipes old local scores once on update. For the online board press **⚠️ सभी विद्यार्थियों के अंक रीसेट** in Admin → Scores.
+6. **Reset one student:** Admin → Students → ↺ अंक रीसेट (the phone resets itself next time the app opens). **New phone:** कोड रीसेट.
+7. **Students can start over:** Settings ⚙️ → 🗑️ खाता हटाओ / नई शुरुआत. Their join code is released so they can join again. Play-time records are kept so the daily limit cannot be skipped.
+8. **Time rules (in `js/app.js`):** reminders at 20/40/60/90 minutes, games pause at 120 minutes, resets at midnight. Edit `LIMS` and `MAXM` to change.
+9. Updating later: upload the changed files; students get a "🔄 नया संस्करण तैयार" bar and the same link keeps working.

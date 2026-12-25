@@ -52,6 +52,7 @@ if (CONFIG && CONFIG.apiKey && !CONFIG.apiKey.startsWith('PASTE')) {
         try { ra = (await F.get(F.ref(d, 'settings/resetAll'))).val() || 0; } catch (e) {}
         return { rs, ra };
       },
+      async myClass(code) { try { return ((await F.get(F.ref(d, `roster/${code}`))).val() || {}).c || null; } catch (e) { return null; } },
       putPlayer(o) { F.update(F.ref(d, `players/${uid}`), o).catch(() => {}); },
       setUsage(day, sec) { F.set(F.ref(d, `usage/${uid}/${day}`), Math.min(86400, Math.round(sec))).catch(() => {}); },
       async getUsage() { try { return (await F.get(F.ref(d, `usage/${uid}`))).val() || {}; } catch (e) { return {}; } },

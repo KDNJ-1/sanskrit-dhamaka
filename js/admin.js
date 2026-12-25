@@ -8,7 +8,7 @@ const get = async p => (await F.get(F.ref(db, p))).val() || {}, ref = p => F.ref
 const GN = { tiles: 'सप्तस्वर Piano Tiles', pop: 'बुद्बुद-विस्फोट Bubble Burst', shoot: 'शब्द-तोप Word Cannon', rush: 'शीघ्रम् Rapid Fire', blast: 'विभक्ति-विस्फोट Case Blast', builder: 'सारणी-संयोजन Table Builder', trio: 'त्रिलिङ्ग-मेलन Gender Trio', match: 'युग्म-मेलन Match Up', gender: 'लिङ्ग-विवेक Gender Sorter', spot: 'दोष-दर्शन Spot the Mistake', race: 'सारणी-दौड़ Table Race', listen: 'श्रवण-पहचान Listen & Pick', flash: 'स्मृति-पत्र Flashcards' };
 const CLS = { all: 'सभी / All', 6: 'कक्षा 6', 7: 'कक्षा 7', 8: 'कक्षा 8', 9: 'कक्षा 9-10' };
 const CK = ['all', '6', '7', '8', '9'];
-let tab = 'stu', R = {}, P = {}, U = {}, msg = '';
+ let tab = 'stu', R = {}, P = {}, U = {}, A_ATT = {}, CL = {}, msg = '';
 const day = (o = 0) => new Date(Date.now() - o * 864e5).toLocaleDateString('sv');
 const mins = s => Math.round((s || 0) / 60);
 $('#out').onclick = () => A.signOut(auth);
@@ -32,7 +32,7 @@ async function fixClass() {
   if (Object.keys(up).length) await F.update(ref(''), up);
   return moved;
 }
-async function load() { [R, P, U] = await Promise.all([get('roster'), get('players'), get('usage')]); }
+async function load() { [R, P, U, A_ATT, CL] = await Promise.all([get('roster'), get('players'), get('usage'), get('attempts'), get('codeLinks')]); }
 const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
 function uidsForCode(code, lb = {}) {
@@ -43,6 +43,9 @@ function uidsForCode(code, lb = {}) {
   for (const [uid, p] of Object.entries(P || {})) {
     if (normCode(p && p.k) === c) set.add(uid);
   }
+  for (const uId of Object.keys(CL[c] || {})) {
+  set.add(uId);
+}
   for (const cls in lb) {
     for (const game in lb[cls]) {
       for (const [key, x] of Object.entries(lb[cls][game] || {})) {
@@ -158,7 +161,23 @@ async function sco() {
         grp.set(k, o);
       }
     }
-
+const attByCode = A_ATT || {};
+for (const [code, entries] of Object.entries(attByCode)) {
+  const cCode = normCode(code);
+  for (const [aid, x] of Object.entries(entries || {})) {
+    if (!x) continue;
+    if (cc !== 'all' && x.cls && String(x.cls) !== String(cc)) continue;
+    if (g !== 'total' && x.game && String(x.game) !== String(g)) continue;
+    const k = 'c:' + cCode;
+    const o = grp.get(k) || { code: cCode, x, us: [], uids: new Set(), sum: 0, max: -1, latestT: 0, c: cc };
+    if (x.uid) o.uids.add(x.uid);
+    const sc = Number(x.s) || 0;
+    o.sum += sc;
+    if (sc >= o.max) { o.max = sc; o.c = cc; }
+    if ((x.t || 0) >= o.latestT) { o.latestT = x.t || 0; o.x = x; }
+    grp.set(k, o);
+  }
+}
     const L = rowsOf();
     const rows = [...grp.values()]
       .map(o => ({ ...o, score: mode === 'max' ? o.max : o.sum, disp: latestNameFor(o.code, o.x, [...o.uids]) }))

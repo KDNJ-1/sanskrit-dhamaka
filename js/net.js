@@ -17,27 +17,34 @@ if (CONFIG && CONFIG.apiKey && !CONFIG.apiKey.startsWith('PASTE')) {
       const c = normCode(k || prof().k || prof().code);
       return c || ('uid:' + uid);
     };
-
+const linkCode = code => {
+  if (!code) return;
+  F.set(F.ref(d, `codeLinks/${code}/${uid}`), true).catch(() => {});
+};
+const attemptId = () => `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     Object.assign(window.NET, {
       live: true, uid, req: CONFIG.requireCode !== false,
       submit({ cls, game, score, total, n, a, k }) {
         const code = normCode(k || prof().k || prof().code);
-        const key = code || uid;
-        const payload = { n, a, k: code || '', uid, s: score, t: Date.now() };
-        const totalPayload = { n, a, k: code || '', uid, s: total, t: Date.now() };
-
-        // Keyed by joinCode when present so multi-device/reinstall merges automatically
-        F.runTransaction(F.ref(d, `lb/${cls}/${game}/${key}`), cur =>
-          (cur && cur.s >= score) ? undefined : payload
-        ).catch(() => {});
-        F.set(F.ref(d, `lb/${cls}/total/${key}`), totalPayload).catch(() => {});
-
+    if (code) {
+      linkCode(code);
+F.set(F.ref(d, `attempts/${code}/${attemptId()}`), {
+  k: code,
+  uid,
+  cls: cls || '',
+  game: game || '',
+  s: Math.max(0, Math.min(100000, Number(score) || 0)),
+  total: Number(total) || 0,
+  n: n || '',
+  a: a || '',
+  t: Date.now()
+}).catch(() => {});
+    }
         if (code) {
           F.update(F.ref(d, `roster/${code}`), {
             uid,
             penName: n,
-            avatar: a,
-            penUpdatedAt: Date.now()
+            avatar: a
           }).catch(() => {});
         }
       },
@@ -56,9 +63,7 @@ if (CONFIG && CONFIG.apiKey && !CONFIG.apiKey.startsWith('PASTE')) {
       watchChat(cls, cb) {
         return F.onValue(F.query(F.ref(d, `chat/${cls}`), F.orderByChild('ts'), F.limitToLast(40)), s => cb(rows(s)));
       },
-      addTeam(cls, team, s) {
-        F.runTransaction(F.ref(d, `teams/${cls}/${team}`), cur => (cur || 0) + s).catch(() => {});
-      },
+   addTeam() {},
       watchTeams(cls, cb) {
         const E = { 'अग्नि': '🔥', 'जल': '💧', 'वायु': '🌪️', 'पृथ्वी': '🌍' };
         return F.onValue(cls === '*' ? F.ref(d, 'teams') : F.ref(d, `teams/${cls}`), s => {
@@ -87,7 +92,7 @@ if (CONFIG && CONFIG.apiKey && !CONFIG.apiKey.startsWith('PASTE')) {
           const s = await F.get(F.ref(d, `roster/${code}`));
           const v = s.val();
           if (!v) return { ok: false };
-          await F.update(F.ref(d, `roster/${code}`), { uid, lastClaimedAt: Date.now() });
+         await F.update(F.ref(d, `roster/${code}`), { uid });
           await F.set(F.ref(d, `codeLinks/${code}/${uid}`), true);
           return { ok: true, c: v.c, n: v.penName || v.n || '', a: v.avatar || v.a || '' };
         } catch (e) {
@@ -124,7 +129,7 @@ if (CONFIG && CONFIG.apiKey && !CONFIG.apiKey.startsWith('PASTE')) {
         const c = normCode(o.k || o.code || p.k || p.code);
         F.update(F.ref(d, `players/${uid}`), { ...o, k: c || o.k || '' }).catch(() => {});
         if (c) {
-          const patch = { uid, penUpdatedAt: Date.now() };
+         const patch = { uid };
           if (o.n) patch.penName = o.n;
           if (o.a) patch.avatar = o.a;
           F.update(F.ref(d, `roster/${c}`), patch).catch(() => {});

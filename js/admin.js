@@ -35,6 +35,7 @@ async function fixClass() {
   up[`lb/${cc}/${g}/${u}`] = null;
   moved++;
 }
+ if (Object.keys(up).length) await F.update(ref(''), up);
   return moved;
 }
 async function load() { [R, P, U, A_ATT, CL] = await Promise.all([get('roster'), get('players'), get('usage'), get('attempts'), get('codeLinks')]); }
@@ -151,8 +152,9 @@ async function sco() {
 const cs = cc == '*' ? ['6', '7', '8', '9', 'all'] : [cc], grp = new Map();
 
     for (const cls of cs) {
-      const v = await get(`lb/${cls}/${g}`);
-      for (const [u, x] of Object.entries(v || {})) {
+const v = await get(`lb/${cls}/${g}`);
+for (const [u, x] of Object.entries(v || {})) {
+  if (!x) continue;
         const code = normCode(x.k || (R[u] ? u : ''));
         const k = code ? ('c:' + code) : ('n:' + String(x.n || '').toLowerCase());
         const o = grp.get(k) || { code, x, us: [], uids: new Set(), sum: 0, max: -1, latestT: 0, c: cls };
@@ -166,40 +168,39 @@ const cs = cc == '*' ? ['6', '7', '8', '9', 'all'] : [cc], grp = new Map();
         grp.set(k, o);
       }
     }
-const attByCode = A_ATT || {};
-for (const [code, entries] of Object.entries(attByCode)) {
-  const cCode = normCode(code);
-  for (const [aid, x] of Object.entries(entries || {})) {
-    if (!x) continue;
-    if (cc !== 'all' && x.cls && String(x.cls) !== String(cc)) continue;
-    if (g !== 'total' && x.game && String(x.game) !== String(g)) continue;
-    const k = 'c:' + cCode;
-    const o = grp.get(k) || { code: cCode, x, us: [], uids: new Set(), sum: 0, max: -1, latestT: 0, c: cc };
-    if (x.uid) o.uids.add(x.uid);
-    const sc = Number(x.s) || 0;
-    o.sum += sc;
-    if (sc >= o.max) { o.max = sc; o.c = cc; }
-    if ((x.t || 0) >= o.latestT) { o.latestT = x.t || 0; o.x = x; }
-    grp.set(k, o);
-  }
-}
+    const attByCode = A_ATT || {};
+    for (const [code, entries] of Object.entries(attByCode)) {
+      const cCode = normCode(code);
+      if (!cCode) continue;
+      for (const [aid, x] of Object.entries(entries || {})) {
+        if (!x) continue;
+        if (cc !== '*' && cc !== 'all' && x.cls && String(x.cls) !== String(cc)) continue;
+        if (g !== 'total' && x.game && String(x.game) !== String(g)) continue;
+        const k = 'c:' + cCode;
+        const o = grp.get(k) || { code: cCode, x, us: [], uids: new Set(), sum: 0, max: -1, latestT: 0, c: cc };
+        if (x.uid) o.uids.add(x.uid);
+        const sc = Number(x.s) || 0;
+        o.sum += sc;
+        if (sc >= o.max) { o.max = sc; o.c = cc; }
+        if ((x.t || 0) >= o.latestT) { o.latestT = x.t || 0; o.x = x; }
+        grp.set(k, o);
+      }
+    }
     const L = rowsOf();
     const rows = [...grp.values()]
       .map(o => ({ ...o, score: mode === 'max' ? o.max : o.sum, disp: latestNameFor(o.code, o.x, [...o.uids]) }))
       .sort((a, b) => b.score - a.score)
       .slice(0, 50);
-
     $('#sl').innerHTML = rows.length
       ? `<table><tr><th>#<th>उपनाम<th>कोड<th>स्कोर<th>विद्यार्थी<th>डिवाइस<th></tr>${rows.map((o, i) => {
           const r = L.find(z => z.code === o.code || z.uids.some(id => o.uids.has(id)));
-          return `<tr><td>${i + 1}<td>${esc(o.disp.a)} ${esc(o.disp.n)}${cc == '*' ? ' <small>(' + esc(CLS[o.c] || o.c) + ')</small>' : ''}<td class="code">${esc(o.code || '—')}<td>${o.score}<td>${esc(r ? r.n : '—')}<td>${o.us.length > 1 ? '<span class="mid">×' + o.us.length + ' (मर्ज)</span>' : '1'}<td><button class="red" data-d="${o.us.join(',')}">हटाओ</button></tr>`;
+          return `<tr><td>${i + 1}<td>${esc(o.disp.a)} ${esc(o.disp.n)}${cc == '*' ? ' <small>(' + esc(CLS[o.c] || o.c) + ')</small>' : ''}<td class="code">${esc(o.code || '—')}<td>${Math.round(o.score * 100) / 100}<td>${esc(r ? r.n : '—')}<td>${o.us.length > 1 ? '<span class="mid">×' + o.us.length + ' (मर्ज)</span>' : '1'}<td><button class="red" data-d="${o.us.join(',')}">हटाओ</button></tr>`;
         }).join('')}</table>`
       : '<p>कोई स्कोर नहीं</p>';
-
     document.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => {
       for (const q of b.dataset.d.split(',')) {
         const [dCls, u] = q.split('|');
-        await F.remove(ref(`lb/${cc}/${g}/${u}`));
+        if (dCls && u) await F.remove(ref(`lb/${dCls}/${g}/${u}`));
       }
       show();
     });

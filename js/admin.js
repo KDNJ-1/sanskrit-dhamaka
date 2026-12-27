@@ -27,9 +27,14 @@ function nope(u) { app.innerHTML = `<div class="card"><h2>⛔ Not a teacher acco
 async function fixClass() {
   await load(); const lb = await get('lb'), by = {}, up = {}; let moved = 0;
   Object.values(R).forEach(r => { if (r.uid && r.c) by[r.uid] = r; });
-  for (const c in lb) for (const g in lb[c]) for (const u in lb[c][g]) { const r = by[u]; if (!r || r.c === c) continue; const x = lb[c][g][u], ex = lb[r.c] && lb[r.c][g] && lb[r.c][g][u]; if (!ex || ex.s < x.s) up[`lb/${r.c}/${g}/${u}`] = x; up[`lb/${c}/${g}/${u}`] = null; moved++; }
-  Object.values(R).forEach(r => { if (r.uid && P[r.uid] && r.c && P[r.uid].c !== r.c) up[`players/${r.uid}/c`] = r.c; });
-  if (Object.keys(up).length) await F.update(ref(''), up);
+ for (const cc in lb) for (const g in lb[cc]) for (const u in lb[cc][g]) {
+  const r = by[u];
+  if (!r || r.c === cc) continue;
+  const x = lb[cc][g][u], ex = lb[r.c] && lb[r.c][g] && lb[r.c][g][u];
+  if (!ex || ex.s < x.s) up[`lb/${r.c}/${g}/${u}`] = x;
+  up[`lb/${cc}/${g}/${u}`] = null;
+  moved++;
+}
   return moved;
 }
 async function load() { [R, P, U, A_ATT, CL] = await Promise.all([get('roster'), get('players'), get('usage'), get('attempts'), get('codeLinks')]); }
@@ -142,8 +147,8 @@ async function sco() {
   };
 
   const show = async () => {
-    const cc = $('#cl').value, g = $('#gm').value, mode = $('#mode').value;
-    const cs = cc == '*' ? ['6', '7', '8', '9', 'all'] : [c], grp = new Map();
+   const cc = $('#cl').value, g = $('#gm').value, mode = $('#mode').value;
+const cs = cc == '*' ? ['6', '7', '8', '9', 'all'] : [cc], grp = new Map();
 
     for (const cls of cs) {
       const v = await get(`lb/${cls}/${g}`);
@@ -193,7 +198,7 @@ for (const [code, entries] of Object.entries(attByCode)) {
 
     document.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => {
       for (const q of b.dataset.d.split(',')) {
-        const [cc, u] = q.split('|');
+        const [dCls, u] = q.split('|');
         await F.remove(ref(`lb/${cc}/${g}/${u}`));
       }
       show();
@@ -201,12 +206,12 @@ for (const [code, entries] of Object.entries(attByCode)) {
   };
 
   $('#mergeCode').onclick = async () => {
-    const c = $('#cl').value, g = $('#gm').value;
+   const cc = $('#cl').value, g = $('#gm').value;
     const cs = cc == '*' ? ['6', '7', '8', '9', 'all'] : [cc];
     const up = {};
     let merged = 0;
-    for (const cc of cs) {
-      const v = await get(`lb/${cc}/${g}`);
+    for (const cls of cs) {
+     const v = await get(`lb/${cls}/${g}`);
       const buckets = new Map();
       for (const [u, x] of Object.entries(v || {})) {
         const code = normCode(x.k || (R[u] ? u : ''));
@@ -221,8 +226,8 @@ for (const [code, entries] of Object.entries(attByCode)) {
         const newest = arr.slice().sort((a, b) => (b.x.t || 0) - (a.x.t || 0))[0].x;
         const pen = (R[code] && R[code].penName) || newest.n;
         const av = (R[code] && R[code].avatar) || newest.a;
-        up[`lb/${cc}/${g}/${code}`] = { ...newest, k: code, n: pen, a: av, s: sum };
-        for (const it of arr) if (it.u !== code) up[`lb/${cc}/${g}/${it.u}`] = null;
+        up[`lb/${cls}/${g}/${code}`] = { ...newest, k: code, n: pen, a: av, s: Math.round(sum * 100) / 100 };
+        for (const it of arr) if (it.u !== code) up[`lb/${cls}/${g}/${it.u}`] = null;
         merged++;
       }
     }

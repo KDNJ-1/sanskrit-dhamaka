@@ -27,11 +27,12 @@ function nope(u) { app.innerHTML = `<div class="card"><h2>⛔ Not a teacher acco
 async function fixClass() {
   await load(); const lb = await get('lb'), by = {}, up = {}; let moved = 0;
   Object.values(R).forEach(r => { if (r.uid && r.c) by[r.uid] = r; });
+  Object.entries(R).forEach(([c, r]) => { if (r.c) by[c] = r; });
  for (const cc in lb) for (const g in lb[cc]) for (const u in lb[cc][g]) {
   const r = by[u];
   if (!r || r.c === cc) continue;
   const x = lb[cc][g][u], ex = lb[r.c] && lb[r.c][g] && lb[r.c][g][u];
-  if (!ex || ex.s < x.s) up[`lb/${r.c}/${g}/${u}`] = x;
+  up[`lb/${r.c}/${g}/${u}`] = ex ? { ...x, s: (Number(ex.s) || 0) + (Number(x.s) || 0) } : x;
   up[`lb/${cc}/${g}/${u}`] = null;
   moved++;
 }
@@ -123,7 +124,7 @@ async function stu() {
   document.querySelectorAll('[data-cc]').forEach(s => s.onchange = async () => { await F.set(ref(`roster/${s.dataset.cc}/c`), s.value); const m = await fixClass(); await load(); msg = `✅ कक्षा बदली; ${m} स्कोर सही कक्षा में ले जाए गए`; render(); });
   $('#fixc').onclick = async () => { const m = await fixClass(); await load(); msg = m ? `✅ ${m} स्कोर गलत कक्षा से सही कक्षा में ले जाए गए` : '✅ सब स्कोर पहले से सही कक्षा में हैं'; render(); };
   document.querySelectorAll('[data-rs]').forEach(b => b.onclick = async () => { if (confirm('कोड रीसेट करें?')) { await F.remove(ref(`roster/${b.dataset.rs}/uid`)); await load(); render(); } });
-  document.querySelectorAll('[data-ra]').forEach(b => b.onclick = async () => { const r = R[b.dataset.ra]; if (!confirm(r.n + ' के सारे अंक, रैंक और गलतियाँ रीसेट करें? (खेल-समय का रिकॉर्ड बना रहेगा)')) return; const up = {}; up[`roster/${b.dataset.ra}/rs`] = Date.now(); if (r.uid) { const lb = await get('lb'); for (const c in lb) for (const g in lb[c]) if (lb[c][g][r.uid]) up[`lb/${c}/${g}/${r.uid}`] = null; const tt = await get('tscores'); for (const t in tt) if (tt[t][r.uid]) up[`tscores/${t}/${r.uid}`] = null; up[`players/${r.uid}/xp`] = 0; up[`players/${r.uid}/best`] = null; } await F.update(ref(''), up); await load(); msg = '✅ ' + r.n + ' का खाता रीसेट हुआ; अगली बार ऐप खुलते ही उसके फ़ोन पर भी अंक शून्य हो जाएँगे।'; render(); });
+  document.querySelectorAll('[data-ra]').forEach(b => b.onclick = async () => { const r = R[b.dataset.ra]; if (!confirm(r.n + ' के सारे अंक, रैंक और गलतियाँ रीसेट करें? (खेल-समय का रिकॉर्ड बना रहेगा)')) return; const up = {}; up[`roster/${b.dataset.ra}/rs`] = Date.now(); const all = await get('lb'); for (const c in all) for (const g in all[c]) if (all[c][g][b.dataset.ra]) up[`lb/${c}/${g}/${b.dataset.ra}`] = null; if (r.uid) { const lb = await get('lb'); for (const c in lb) for (const g in lb[c]) if (lb[c][g][r.uid]) up[`lb/${c}/${g}/${r.uid}`] = null; const tt = await get('tscores'); for (const t in tt) if (tt[t][r.uid]) up[`tscores/${t}/${r.uid}`] = null; up[`players/${r.uid}/xp`] = 0; up[`players/${r.uid}/best`] = null; } await F.update(ref(''), up); await load(); msg = '✅ ' + r.n + ' का खाता रीसेट हुआ; अगली बार ऐप खुलते ही उसके फ़ोन पर भी अंक शून्य हो जाएँगे।'; render(); });
   document.querySelectorAll('[data-dl]').forEach(b => b.onclick = async () => { if (confirm('यह विद्यार्थी सूची से हटाएँ?')) { await F.remove(ref('roster/' + b.dataset.dl)); await load(); render(); } });
 }
 // ---- time
@@ -133,7 +134,7 @@ async function tim() {
 }
 // ---- scores
 async function sco() {
-  body(`<div class="card"><h2>🏆 स्कोर</h2><div class="row"><label>कक्षा<select id="cl"><option value="*">🌐 सभी कक्षाएँ एक साथ</option>${CK.map(c => `<option value="${c}">${CLS[c]}</option>`).join('')}</select></label><label>खेल<select id="gm"><option value="total">कुल Total</option>${Object.keys(GN).map(k => `<option value="${k}">${GN[k]}</option>`).join('')}<option value="daily-${day()}">आज की चुनौती Daily</option></select></label><label>गणना<select id="mode"><option value="sum">जोड़ (All sessions)</option><option value="max">सर्वश्रेष्ठ (Best)</option></select></label></div><button class="sec" id="rfs">🔄 ताज़ा करो</button> <button class="sec" id="mergeCode">🧩 कोड से स्कोर जोड़ो (Merge)</button><div id="sl"></div></div>
+  body(`<div class="card"><h2>🏆 स्कोर</h2><div class="row"><label>कक्षा<select id="cl"><option value="*">🌐 सभी कक्षाएँ एक साथ</option>${CK.map(c => `<option value="${c}">${CLS[c]}</option>`).join('')}</select></label><label>खेल<select id="gm"><option value="total">कुल Total</option>${Object.keys(GN).map(k => `<option value="${k}">${GN[k]}</option>`).join('')}<option value="daily-${day()}">आज की चुनौती Daily</option>${[0, 1, 2, 3, 4, 5, 6].map(i => `<option value="day-${day(i)}">📅 ${day(i)} का कुल (Day total)</option>`).join('')}</select></label></div><button class="sec" id="rfs">🔄 ताज़ा करो</button> <button class="sec" id="mergeCode">🧩 कोड से स्कोर जोड़ो (Merge)</button><div id="sl"></div></div>
   <div class="card"><h2>🧹 रीसेट</h2><button class="red" id="r1">चुनी कक्षा का पूरा लीडरबोर्ड हटाओ</button> <button class="red" id="r2">चुनी कक्षा के दल-अंक हटाओ</button> <button class="red" id="r3">⚠️ सभी विद्यार्थियों के अंक रीसेट (नई शुरुआत)</button></div>`);
 
   const latestNameFor = (code, fallbackRow, uidList) => {
@@ -148,7 +149,7 @@ async function sco() {
   };
 
   const show = async () => {
-   const cc = $('#cl').value, g = $('#gm').value, mode = $('#mode').value;
+   const cc = $('#cl').value, g = $('#gm').value;
 const cs = cc == '*' ? ['6', '7', '8', '9', 'all'] : [cc], grp = new Map();
 
     for (const cls of cs) {
@@ -168,27 +169,9 @@ for (const [u, x] of Object.entries(v || {})) {
         grp.set(k, o);
       }
     }
-    const attByCode = A_ATT || {};
-    for (const [code, entries] of Object.entries(attByCode)) {
-      const cCode = normCode(code);
-      if (!cCode) continue;
-      for (const [aid, x] of Object.entries(entries || {})) {
-        if (!x) continue;
-        if (cc !== '*' && cc !== 'all' && x.cls && String(x.cls) !== String(cc)) continue;
-        if (g !== 'total' && x.game && String(x.game) !== String(g)) continue;
-        const k = 'c:' + cCode;
-        const o = grp.get(k) || { code: cCode, x, us: [], uids: new Set(), sum: 0, max: -1, latestT: 0, c: cc };
-        if (x.uid) o.uids.add(x.uid);
-        const sc = Number(x.s) || 0;
-        o.sum += sc;
-        if (sc >= o.max) { o.max = sc; o.c = cc; }
-        if ((x.t || 0) >= o.latestT) { o.latestT = x.t || 0; o.x = x; }
-        grp.set(k, o);
-      }
-    }
     const L = rowsOf();
     const rows = [...grp.values()]
-      .map(o => ({ ...o, score: mode === 'max' ? o.max : o.sum, disp: latestNameFor(o.code, o.x, [...o.uids]) }))
+      .map(o => ({ ...o, score: o.sum, disp: latestNameFor(o.code, o.x, [...o.uids]) }))
       .sort((a, b) => b.score - a.score)
       .slice(0, 50);
     $('#sl').innerHTML = rows.length
@@ -238,7 +221,7 @@ for (const [u, x] of Object.entries(v || {})) {
   };
 
   $('#rfs').onclick = () => show();
-  $('#cl').onchange = $('#gm').onchange = $('#mode').onchange = show;
+  $('#cl').onchange = $('#gm').onchange = show;
   show();
   $('#r1').onclick = async () => { if ($('#cl').value == '*') return alert('पहले कोई एक कक्षा चुनो'); if (confirm('पक्का हटाएँ?')) { await F.remove(ref('lb/' + $('#cl').value)); msg = '✅ हटा दिया'; render(); } };
   $('#r2').onclick = async () => { if ($('#cl').value == '*') return alert('पहले कोई एक कक्षा चुनो'); if (confirm('पक्का हटाएँ?')) { await F.remove(ref('teams/' + $('#cl').value)); msg = '✅ हटा दिया'; render(); } };

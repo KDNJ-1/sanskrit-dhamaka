@@ -39,6 +39,7 @@ F.set(F.ref(d, `attempts/${code}/${attemptId()}`), {
   a: a || '',
   t: Date.now()
 }).catch(() => {});
+      this.bump({ cls, game, score, n, a, k: code });
     }
         if (code) {
           F.update(F.ref(d, `roster/${code}`), {
@@ -47,6 +48,20 @@ F.set(F.ref(d, `attempts/${code}/${attemptId()}`), {
             avatar: a
           }).catch(() => {});
         }
+      },
+      bump({ cls, game, score, n, a, k }) {
+        const code = normCode(k || prof().k || prof().code);
+        const s = Math.max(0, Math.min(100000, Number(score) || 0));
+        if (!code || !cls || !game || !s) return;
+        linkCode(code);
+        const day = new Date().toLocaleDateString('sv');
+        [game, 'total', 'day-' + day].forEach(g => {
+          F.update(F.ref(d, `lb/${cls}/${g}/${code}`), { k: code, n: n || '?', a: a || '', t: Date.now(), s: F.increment(s) })
+            .catch(e => console.warn('Score not saved', g, e));
+        });
+      },
+      async myTotal(cls, code) {
+        try { return (await F.get(F.ref(d, `lb/${cls}/total/${normCode(code)}/s`))).val() || 0; } catch (e) { return 0; }
       },
       watchLB(cls, game, cb) {
         if (cls === '*') {

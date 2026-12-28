@@ -1,4 +1,3 @@
-
 let rnd=Math.random;
 const {S,D,E,K,SH:SHD}=DATA,$=s=>document.querySelector(s),R=n=>rnd()*n|0,sh=a=>a.map(x=>[rnd(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]),pk=a=>a[R(a.length)];
 const VN=['प्रथमा','द्वितीया','तृतीया','चतुर्थी','पञ्चमी','षष्ठी','सप्तमी','सम्बोधनम्'],NN=['एकवचनम्','द्विवचनम्','बहुवचनम्'],PN=['प्रथमपुरुषः','मध्यमपुरुषः','उत्तमपुरुषः'];
@@ -9,15 +8,17 @@ const bad=()=>0,fixed=()=>0;
 const mean=t=>{const m=/\(\s*([^()]*?)\s*\)\s*$/.exec(t.title||'');return m&&t.word!='क्षुध्'?m[1]:''};
 let cls='6',kind='श',tab='h',me,st=load(),g=null,sound=true;cls=st.hc||st.c||'6';if(st.v!=4){st.best={};st.b=[];st.xp=0;st.m=[];st.tb={};st.s=0;st.d='';st.dl='';st.tp=0;st.sn=[];st.v=4;save()}
 function load(){try{return Object.assign({n:'',a:'🦚',c:'',xp:0,b:[],best:{},m:[],s:0,d:'',dl:'',u:{},sn:[],hp:{},tb:{},wr:{},code:'',tt:0},JSON.parse(localStorage.getItem('sk')))}catch(e){return{n:'',a:'🦚',c:'',xp:0,b:[],best:{},m:[],s:0,d:'',dl:'',u:{},sn:[],hp:{},tb:{},wr:{},code:'',tt:0}}}
-function save(){try{localStorage.setItem('sk',JSON.stringify(st))}catch(e){}}
+var svt=0;function flushSave(){clearTimeout(svt);svt=0;if(window.__nosave)return;try{localStorage.setItem('sk',JSON.stringify(st))}catch(e){}}
+function save(){clearTimeout(svt);svt=setTimeout(flushSave,300)}
+addEventListener('pagehide',flushSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave()});
 const inCls=t=>cls=='all'||cls=='9'||t.src=='प्रारम्भिक'||(cls=='7'&&C7.includes(t.word))||(cls=='8'&&C8.includes(t.word)),pool=()=>S.filter(inCls),dpool=()=>D.filter(d=>cls=='all'||cls=='9'||d.set=='प्रा'),clsName=(c=ic())=>({6:'कक्षा ६ · प्रथम-सोपान',7:'कक्षा ७ · द्वितीय-सोपान',8:'कक्षा ८ · तृतीय-सोपान',9:'कक्षा ९-१० · चतुर्थ-सोपान',all:'सभी कक्षा'})[c];
 const ic=()=>st.c||cls;
 const today=()=>new Date().toLocaleDateString('sv');
 window.NET={live:false,uid:'',free:false,submit(){},bump(){},myTotal(){return Promise.resolve(0)},watchLB(c,gm,cb){const v=gm=='total'?Object.values(st.best).reduce((a,b)=>a+b,0):st.best[gm]||0;cb(v?[{n:st.n,a:st.a,s:v,u:'me'}]:[]);return()=>{}},watchChat(c,cb){return()=>{}},send(){},watchFree(cb){return()=>{}},req:false,wipe(){return Promise.resolve()},getReset(){return Promise.resolve({})},myClass(){return Promise.resolve(null)},claim(){return Promise.resolve({ok:true})},putPlayer(){},setUsage(){},getUsage(){return Promise.resolve({})},watchNotices(){return()=>{}},watchTourneys(){return()=>{}},watchT(){return()=>{}},submitT(){},addTeam(){},watchTeams(c,cb){cb([{n:st.tm||'—',e:(TM.find(x=>x[0]==st.tm)||[,''])[1],s:st.tp||0}]);return()=>{}}};
 function say(t){$('#say').textContent=t}
-function hud(){document.body.classList.toggle('playing',!!g);document.body.classList.toggle('tbk',tab=='b'&&!g);$('#hud').innerHTML=g?`<span>⭐${g.score}</span>${g.lvl?`<span>${LVE[Math.min(4,Math.floor(g.lvl)-1)]}${Math.floor(g.lvl)}</span>`:''}<span>${g.t!=null?'⏱'+g.t:'❤️'.repeat(Math.max(g.lives,0))}</span>${g.combo>1?'<span>🔥x'+g.combo+'</span>':''}`:`<span>✨${st.xp} XP</span>`}
+function hud(){document.body.classList.toggle('lite',lite());document.body.classList.toggle('playing',!!g);document.body.classList.toggle('tbk',tab=='b'&&!g);$('#hud').innerHTML=g?`<span>⭐${g.score}</span>${g.lvl?`<span>${LVE[Math.min(4,Math.floor(g.lvl)-1)]}${Math.floor(g.lvl)}</span>`:''}<span>${g.t!=null?'⏱'+g.t:'❤️'.repeat(Math.max(g.lives,0))}</span>${g.combo>1?'<span>🔥x'+g.combo+'</span>':''}`:`<span>✨${st.xp} XP</span>`}
 function snd(ok){if(!sound)return;try{const a=mu.ctx||(mu.ctx=new(window.AudioContext||webkitAudioContext)());if(a.state=='suspended')a.resume();const o=a.createOscillator(),v=a.createGain();o.connect(v);v.connect(a.destination);o.frequency.value=ok?660:160;o.type=ok?'triangle':'sawtooth';v.gain.value=.12;o.start();o.stop(a.currentTime+.14);if(navigator.vibrate)navigator.vibrate(ok?15:60)}catch(e){}}
-function fx(el,ok){const r=el.getBoundingClientRect();for(let i=0;i<6;i++){const s=document.createElement('span');s.className='fx';s.textContent=ok?pk(['🎉','⭐','✨','🌟','💥']):pk(['💔','😵','🙈']);s.style.left=r.left+r.width/2+'px';s.style.top=r.top+'px';s.style.setProperty('--dx',R(120)-60+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),900)}snd(ok);say(ok?pk(['शाबाश! 🎉','वाह वाह! 🌟','सही जवाब! 💪','कमाल! 🔥']):pk(['ओह! ध्यान से 🙈','फिर कोशिश करो 💪','लगभग! 😅']))}
+function fx(el,ok){const r=el.getBoundingClientRect();for(let i=0;i<(lite()?2:6);i++){const s=document.createElement('span');s.className='fx';s.textContent=ok?pk(['🎉','⭐','✨','🌟','💥']):pk(['💔','😵','🙈']);s.style.left=r.left+r.width/2+'px';s.style.top=r.top+'px';s.style.setProperty('--dx',R(120)-60+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),900)}snd(ok);say(ok?pk(['शाबाश! 🎉','वाह वाह! 🌟','सही जवाब! 💪','कमाल! 🔥']):pk(['ओह! ध्यान से 🙈','फिर कोशिश करो 💪','लगभग! 😅']))}
 // ---------- question generators
 function cells(t){const o=[];t.rows.forEach((r,v)=>r&&r.forEach((c,n)=>{if(c&&!bad(t,c))o.push({c,v,n})}));return o}
 function qSh(){const t=pk(pool()),cs=cells(t),a=pk(cs),rev=FR?true:rnd()<.35;
@@ -56,23 +57,23 @@ $('#m').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{stop();tab=b.dataset.t;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));({h:home,b:book,l:board})[tab]()});
 // ---------- falling engine
 let raf=0,fl=null;function stop(){clearTimeout(sht);QSRC=null;if(unsub){unsub();unsub=null}cancelAnimationFrame(raf);fl=null;g=null;clearInterval(tm)}
-function fallGame(mode,name){stop();g={score:0,lives:3,combo:0,lvl:1,name,mode};$('#m').innerHTML='<div id="area"><div id="ask"></div></div>';fl={items:[],need:0};nextRound();let last=performance.now();
- const lp=t=>{const dt=Math.min(t-last,50)/1000;last=t;if(!mdl.hidden){raf=requestAnimationFrame(lp);return}const A=$('#area');if(!A||!fl)return;const H=A.clientHeight,sp=H/SPD[spd]*(1+.1*(g.lvl-1));
+function fallGame(mode,name){stop();fps={n:0,s:0,l:performance.now()};g={score:0,lives:3,combo:0,lvl:1,name,mode};$('#m').innerHTML='<div id="area"><div id="ask"></div></div>';fl={items:[],need:0};nextRound();let last=performance.now();
+ const lp=t=>{const dt=Math.min(t-last,50)/1000;last=t;if(!mdl.hidden){raf=requestAnimationFrame(lp);return}if(fps.n<90){fps.n++;fps.s+=Math.min(t-fps.l,200);fps.l=t;if(fps.n==90&&fps.s/90>30&&st.lite===undefined){st.lite=true;save();document.body.classList.add('lite');say('हल्का मोड चालू हुआ ⚡ (फोन धीमा लग रहा है)')}}const A=$('#area');if(!A||!fl)return;const H=A.clientHeight,sp=H/SPD[spd]*(1+.1*(g.lvl-1));
   for(const it of fl.items.slice()){it.y+=sp*dt;it.el.style.transform=`translateY(${it.y}px)`;if(it.y>H){it.el.remove();fl.items=fl.items.filter(x=>x!=it);
     if(mode=='tiles'&&it.i==fl.need){miss()}else if(mode=='pop'&&it.ok){miss()}}}
   raf=requestAnimationFrame(lp)};raf=requestAnimationFrame(lp)}
 function miss(){g.lives--;g.combo=0;snd(false);say('एक बबल छूट गया! 🫣');hud();if(g.lives<=0)return over();if(g.mode=='tiles'){mist(tq());fl.need++;if(fl.need>=fl.r.F.length)nextRound()}else{mist(fl.r);nextRound()}}
-function nextRound(){const A=$('#area');if(!A)return;fl.items.forEach(i=>i.el.remove());fl.items=[];const m=g.mode;let list;
+function nextRound(){const A=$('#area');if(!A)return;fl.items.forEach(i=>{if(!i.el.classList.contains('pop'))i.el.remove()});fl.items=[];fl.lock=false;const m=g.mode;let list;
  if(m=='tiles'){fl.r=seq();fl.need=0;list=fl.r.F.map((f,i)=>({t:f,i}));$('#ask').innerHTML=`${fl.r.title}<big id="nx"></big>`;hint()}
  else{fl.r=Q();list=fl.r.opts.map(o=>({t:o,ok:fl.r.ok.includes(o)}));$('#ask').innerHTML=`${fl.r.sub}<big>${fl.r.q}</big>`}
  const lanes=sh([0,1,2,3]);list=sh(list);list.forEach((it,k)=>{const el=document.createElement('div');el.className='bub k'+(k%5==2?1:k%5==3?2:0);el.style.background=COL[k%5];el.style.left=(m=='pop'?lanes[k%4]:R(4))*25+1+'%';it.y=m=='tiles'?-20-k*78:-30-k*30;el.style.top='0';el.textContent=it.t;
   const on=e=>{e.preventDefault();tap(it)};el.addEventListener('pointerdown',on);it.el=el;A.appendChild(el);fl.items.push(it)});hud()}
 function hint(){const n=$('#nx');if(n)n.textContent=fl.need<fl.r.L.length?'👉 अब: '+fl.r.L[fl.need]:''}
-function tap(it){if(!fl||!g)return;const good=g.mode=='tiles'?it.i==fl.need:it.ok;
- if(good){fx(it.el,1);it.el.classList.add('pop');g.combo++;g.score+=10*Math.min(g.combo,5)*g.lvl;
-  if(g.mode=='tiles'){fl.items=fl.items.filter(x=>x!=it);fl.need++;if(fl.need>=fl.r.F.length){g.lvl++;g.score+=50;say('पूरा क्रम सही! 🏆 '+lvName());setTimeout(nextRound,120)}else hint()}
-  else{g.lvl+=.34;setTimeout(nextRound,90)}hud()}
- else{fx(it.el,0);it.el.classList.add('shake');mist(g.mode=='pop'?fl.r:tq());g.lives--;g.combo=0;hud();if(g.lives<=0)over()}}
+function tap(it){if(!fl||!g||fl.lock||!mdl.hidden||it.done)return;const good=g.mode=='tiles'?it.i==fl.need:it.ok;
+ if(good){it.done=true;fx(it.el,1);it.el.classList.add('pop');g.combo++;g.score+=10*Math.min(g.combo,5)*g.lvl;
+  if(g.mode=='tiles'){fl.items=fl.items.filter(x=>x!=it);fl.need++;if(fl.need>=fl.r.F.length){g.lvl++;g.score+=50;say('पूरा क्रम सही! 🏆 '+lvName());fl.lock=true;setTimeout(nextRound,60)}else hint()}
+  else{g.lvl+=.34;fl.lock=true;nextRound()}hud()}
+ else{if(g.mode=='pop')it.done=true;fx(it.el,0);it.el.classList.add('shake');mist(g.mode=='pop'?fl.r:tq());g.lives--;g.combo=0;hud();if(g.lives<=0)over()}}
 function over(){const s=g.score,n=g.name;fin(s,n)}
 function fin(s,n){stop();st.xp+=s;record(n,s);st.b.push({n:st.n,s,g:n,k:kind});st.b.sort((a,b)=>b.s-a.s);st.b=st.b.slice(0,50);save();hud();say(s>150?'शानदार! तुम तो गुरु हो! 🏆':'अच्छा प्रयास! फिर खेलो 💪');
  const key=n.split(' ')[0];$('#m').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:60px">${s>150?'🏆':'🌈'}</div><h2>${n} समाप्त!</h2><div class="big">⭐ ${s} अंक</div><p>${'⭐'.repeat(Math.min(5,Math.ceil(s/60)))}</p></div>${sess.length?`<button class="btn" style="background:#ff4f8b;color:#fff" data-rv="1">📖 गलतियाँ देखो (${sess.length})</button>`:""}<button class="btn" data-again="${GK[n]}">🔁 फिर खेलो</button><button class="btn" style="background:#fff" data-home="1">🏠 होम</button>`}
@@ -81,13 +82,13 @@ function runGame(k){sess=[];FR=null;if(k=='gender'||k=='blast')kind='श';if(k==
 const blast=()=>fallGame('pop','विभक्ति-विस्फोट');
 const tiles=()=>fallGame('tiles','सप्तस्वर'),pop=()=>fallGame('pop','बुद्बुद-विस्फोट');
 // ---------- rush
-let tm;function rush(){stop();g={score:0,combo:0,t:60,lives:9,name:'शीघ्रम्'};q();tm=setInterval(()=>{if(!mdl.hidden)return;g.t--;if(g.t<=0)return fin(g.score,'शीघ्रम्');hud()},1000)}
-function q(){const r=Q();if(!r)return fin(g.score,g.name);g.r=r;g.q0=Date.now();$('#m').innerHTML=`<div class="card" style="text-align:center">${r.sub}<div class="big">${r.q}</div></div><div class="opts">${r.opts.map((o,i)=>`<button class="opt" style="background:${COL[i]};${i==2?'color:#432':''}">${o}</button>`).join('')}</div>`;hud();
- document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=g.r.ok.includes(b.textContent);fx(b,ok);if(ok){if(g.name=='भूल-पुस्तिका')st.m=st.m.filter(x=>x.q!=g.r.q||x.sub!=g.r.sub);g.combo++;g.score+=10*Math.min(g.combo,6)+(g.name=='दैनिक-चुनौती'?Math.max(0,5-((Date.now()-g.q0)/1000|0)):0)}else{g.combo=0;mist(g.r);if(g.t!=null)g.t=Math.max(1,g.t-3)}q()})}
+let tm;function rush(){stop();g={score:0,combo:0,t:60,lives:9,name:'शीघ्रम्'};q();tm=setInterval(()=>{if(!mdl.hidden||document.hidden)return;g.t--;if(g.t<=0)return fin(g.score,'शीघ्रम्');hud()},1000)}
+function q(){const r=Q();if(!r)return fin(g.score,g.name);g.r=r;g._l=0;g.q0=Date.now();$('#m').innerHTML=`<div class="card" style="text-align:center">${r.sub}<div class="big">${r.q}</div></div><div class="opts">${r.opts.map((o,i)=>`<button class="opt" style="background:${COL[i]};${i==2?'color:#432':''}">${o}</button>`).join('')}</div>`;hud();
+ document.querySelectorAll('.opt').forEach(b=>b.onpointerdown=()=>{if(!g||g._l)return;g._l=1;const ok=g.r.ok.includes(b.textContent);fx(b,ok);if(ok){if(g.name=='भूल-पुस्तिका')st.m=st.m.filter(x=>(x.q+'|'+x.sub)!=(g.r.mk||(g.r.q+'|'+g.r.sub)));g.combo++;g.score+=10*Math.min(g.combo,6)+(g.name=='दैनिक-चुनौती'?Math.max(0,5-((Date.now()-g.q0)/1000|0)):0)}else{g.combo=0;mist(g.r);if(g.t!=null)g.t=Math.max(1,g.t-3)}q()})}
 // ---------- gender
 function gender(){stop();const gm={};pool().forEach(t=>{if(t.g.startsWith('सर्व'))return;(gm[t.word]=gm[t.word]||new Set()).add(gs(t.g))});const ws=Object.keys(gm).filter(w=>gm[w].size==1);
- g={score:0,combo:0,t:60,lives:9,name:'लिङ्ग-विवेक'};const nq=()=>{const w=pk(ws),a=[...gm[w]][0],t=S.find(x=>x.word==w);g.r={ok:[a]};$('#m').innerHTML=`<div class="card" style="text-align:center">लिङ्ग चुनो<div class="big">${w}</div><small>${mean(t)}</small></div><div class="opts" style="grid-template-columns:1fr">${['पुं.','स्त्री.','नपुं.'].map((o,i)=>`<button class="opt" style="background:${COL[i]};${i==2?'color:#432':''}">${o}</button>`).join('')}</div>`;hud();
- document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.textContent==a;fx(b,ok);if(ok){g.combo++;g.score+=10*Math.min(g.combo,6)}else{g.combo=0;mist({q:w,sub:'लिङ्ग?',ans:a,ok:[a],opts:['पुं.','स्त्री.','नपुं.'],ref:{t:S.indexOf(t)}});if(g.t!=null)g.t=Math.max(1,g.t-3)}nq()})};nq();tm=setInterval(()=>{if(!mdl.hidden)return;g.t--;if(g.t<=0)return fin(g.score,'लिङ्ग-विवेक');hud()},1000)}
+ g={score:0,combo:0,t:60,lives:9,name:'लिङ्ग-विवेक'};const nq=()=>{g._l=0;const w=pk(ws),a=[...gm[w]][0],t=S.find(x=>x.word==w);g.r={ok:[a]};$('#m').innerHTML=`<div class="card" style="text-align:center">लिङ्ग चुनो<div class="big">${w}</div><small>${mean(t)}</small></div><div class="opts" style="grid-template-columns:1fr">${['पुं.','स्त्री.','नपुं.'].map((o,i)=>`<button class="opt" style="background:${COL[i]};${i==2?'color:#432':''}">${o}</button>`).join('')}</div>`;hud();
+ document.querySelectorAll('.opt').forEach(b=>b.onpointerdown=()=>{if(!g||g._l)return;g._l=1;const ok=b.textContent==a;fx(b,ok);if(ok){g.combo++;g.score+=10*Math.min(g.combo,6)}else{g.combo=0;mist({q:w,sub:'लिङ्ग?',ans:a,ok:[a],opts:['पुं.','स्त्री.','नपुं.'],ref:{t:S.indexOf(t)}});if(g.t!=null)g.t=Math.max(1,g.t-3)}nq()})};nq();tm=setInterval(()=>{if(!mdl.hidden||document.hidden)return;g.t--;if(g.t<=0)return fin(g.score,'लिङ्ग-विवेक');hud()},1000)}
 // ---------- match
 function match(){stop();g={score:0,lives:3,combo:0,name:'युग्म-मेलन'};mround()}
 function mround(){let pr;if(kind=='श'){const t=pk(pool()),cs=cells(t),seen={};pr=sh(cs).filter(x=>!seen[x.c]&&(seen[x.c]=1)).slice(0,5).map(x=>[VN[x.v].slice(0,4)+' '+NN[x.n].slice(0,-2),x.c,{t:S.indexOf(t),v:x.v,n:x.n}])}
@@ -154,7 +155,8 @@ function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.im
 function mulb(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function daily(){stop();const k0=kind;rnd=mulb(hash(today()+ic()));const L=[];for(let i=0;i<10;i++){kind=i%2?'ध':'श';L.push(Q())}rnd=Math.random;kind=k0;
  const day=today();if(st.dl==day)say('आज का स्कोर दर्ज हो चुका; यह अभ्यास है 💪');let i=0;QSRC=()=>i<L.length?L[i++]:null;g={score:0,combo:0,lives:0,name:'दैनिक-चुनौती'};q()}
-function revise(){stop();if(!st.m.length){say('कोई गलती नहीं! 🎉');return home()}const L=sh(st.m.slice()).map(r=>Object.assign({},r,{opts:sh(r.opts)}));let i=0;QSRC=()=>i<L.length?L[i++]:null;g={score:0,combo:0,lives:0,name:'भूल-पुस्तिका'};q()}
+function revise(){stop();const L=[];st.m=st.m.filter(m=>{const r=normQ(m);if(r)L.push(r);return !!r});save();if(!L.length){say('कोई गलती नहीं! 🎉');return home()}const Q2=sh(L);let i=0;QSRC=()=>i<Q2.length?Q2[i++]:null;g={score:0,combo:0,lives:0,name:'भूल-पुस्तिका'};q()}
+function normQ(m){let r=null;if(m.opts&&m.opts.length>=2&&m.ok&&m.ok.length)r=Object.assign({},m,{opts:sh(m.opts.slice())});else r=qFromRef(m.ref);if(!r)return null;r.mk=m.q+'|'+m.sub;return r}
 // ---------- profile / chat / tts events
 $('#m').addEventListener('click',e=>{const b=e.target.closest('button'),td=e.target.closest('td');
  if(td&&td.previousElementSibling&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(td.textContent.replace(/[✅—!]/g,''));u.lang='hi-IN';speechSynthesis.cancel();speechSynthesis.speak(u)}
@@ -194,7 +196,7 @@ function res(i){if(!SH||!g||g.name!='शब्द-तोप')return;const s=SH.s
  if(ok){fx(bks[i],1);g.combo++;g.score+=10*Math.min(g.combo,6);SH.n[i]++;$('#bc'+i).textContent=SH.n[i];bks[i].classList.add('hit');setTimeout(()=>bks[i]&&bks[i].classList.remove('hit'),250)}
  else{fx(bks[i<0?s.i:i],0);bks[s.i].classList.add('hit');setTimeout(()=>bks[s.i]&&bks[s.i].classList.remove('hit'),600);g.combo=0;g.lives--;mist({q:s.f,sub:'किस तालिका का रूप?',ans:SH.B[s.i].label,ok:[SH.B[s.i].label],opts:SH.B.map(b=>b.label),ref:s.ref});if(i<0)say('समय खत्म! ⏰')}
  hud();if(g.lives<=0)return fin(g.score,'शब्द-तोप');SH.k++;busy=true;setTimeout(load_,ok?120:650)}
-$('#m').addEventListener('click',e=>{const b=e.target.closest('.bkt');if(b&&g&&g.name=='शब्द-तोप')fire(+b.dataset.bt)});
+$('#m').addEventListener('pointerdown',e=>{const b=e.target.closest('.bkt');if(b&&g&&g.name=='शब्द-तोप')fire(+b.dataset.bt)});
 // ---------- install + update notice
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ipr=e;if(tab=='h'&&!g&&st.n)home()});
 window.addEventListener('appinstalled',()=>{ipr=null});
@@ -205,7 +207,9 @@ const LVE=['🌱','🌼','🌸','🍎','🌳'],LVN=['अंकुर','कलि
 const lvName=()=>{const i=Math.min(4,Math.max(0,Math.floor(g.lvl)-1));return LVE[i]+' '+LVN[i]};
 function rk(){let i=0;RKS.forEach((r,j)=>{if(st.xp>=r[0])i=j});return[RKS[i][1],RKS[i+1]?RKS[i+1][0]:0,RKS[i][0]]}
 // ---------- new puzzle games
-const XH={};$('#m').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const p=b.dataset.x.split(':');if(XH[p[0]])XH[p[0]](p[1],b)});
+const XH={};const runX=b=>{const p=b.dataset.x.split(':');if(XH[p[0]])XH[p[0]](p[1],b)};
+$('#m').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b._pd&&Date.now()-b._pd<700)return;runX(b)});
+$('#m').addEventListener('pointerdown',e=>{if(!document.body.classList.contains('playing'))return;const b=e.target.closest('[data-x]');if(!b)return;b._pd=Date.now();runX(b)});
 const lose=()=>{g.lives--;g.combo=0;hud();if(g.lives<=0){fin(g.score,g.name);return true}};
 // table builder
 let BD=null;
@@ -239,7 +243,7 @@ XH.sp=(v,b)=>{if(!SP||g.name!='दोष-दर्शन')return;const[r,c]=v.sp
  else{fx(b,0);mist({q:'गलत खाना खोजो: '+SP.title,sub:SP.sub,ans:SP.ans,ok:[SP.ans],opts:[],ref:SP.ref});lose()}};
 // table race
 let RC=null;
-function race(){stop();g={score:0,combo:0,lives:9,t:90,name:'सारणी-दौड़'};rnew();tm=setInterval(()=>{if(!mdl.hidden)return;g.t--;if(g.t<=0)return fin(g.score,'सारणी-दौड़');hud()},1000)}
+function race(){stop();g={score:0,combo:0,lives:9,t:90,name:'सारणी-दौड़'};rnew();tm=setInterval(()=>{if(!mdl.hidden||document.hidden)return;g.t--;if(g.t<=0)return fin(g.score,'सारणी-दौड़');hud()},1000)}
 function rnew(){RC={r:seq(),k:0};rask()}
 function rask(){const{r,k}=RC;if(r.F.length<2)return rnew();const a=r.F[k];let ops=[...new Set(r.F.filter(f=>f!=a))];while(ops.length<3){const c=pk(pk(S).rows.filter(Boolean).flat().filter(Boolean));if(c!=a&&!ops.includes(c))ops.push(c)}const o=sh([a,...sh(ops).slice(0,3)]);RC.o=o;
  $('#m').innerHTML=`<div class="card" style="text-align:center"><small>${esc(r.title)}</small><div class="big">${r.L[k]}</div><div style="font-size:13px;opacity:.9">${r.F.map((f,i)=>i<k?`<span class="pill ok">${esc(f)}</span>`:`<span class="pill">${i==k?'？':'·'}</span>`).join('')}</div></div><div class="opts">${o.map((x,i)=>`<button class="opt" data-x="ro:${i}" style="background:${COL[i]};${i==2?'color:#432':''}">${esc(x)}</button>`).join('')}</div>`;hud()}
@@ -299,8 +303,8 @@ function showHelp(k,again){modal(`<h2>❓ ${GN[k]||k}</h2><p>${esc(HELP[k]||'')}
 function launch(k){if(locked()){lockScreen();return}if(!st.hp[k]&&HELP[k]){st.hp[k]=1;save();return showHelp(k)}runGame(k)}
 const TUT=[['🎮','खेल चुनो','आर्केड, पहेली और अभ्यास में से कोई भी खेल चुनो। ऊपर 📚 शब्दरूप या 🏃 धातुरूप चुनो।'],['👆','टैप करो','बबल या बटन दबाकर सही रूप चुनो। तेज़ और लगातार सही उत्तर पर कॉम्बो मिलता है।'],['⭐','अंक, स्तर, रैंक','अंक से 🌱 स्तर बढ़ते हैं और XP से 🎒 छात्र से 🕉️ आचार्य तक रैंक मिलती है।'],['📖','गलती से सीखो','खेल के बाद "गलतियाँ देखो" दबाओ, पूरी तालिका देखो और दोबारा कोशिश करो।'],['⏱','आराम भी ज़रूरी','20, 40, 60 और 90 मिनट पर याद दिलाएँगे। 120 मिनट पर आज का खेल रुक जाएगा। खेल बीच में खत्म करना हो तो ऊपर 🏁 खत्म दबाओ।']];
 function tutorial(i){i=i||0;const t=TUT[i];st.tt=1;save();modal(`<div style="font-size:56px;text-align:center">${t[0]}</div><h2 style="text-align:center">${t[1]}</h2><p>${t[2]}</p><div style="text-align:center">${TUT.map((_,j)=>j==i?'●':'○').join(' ')}</div>`,()=>i+1<TUT.length?tutorial(i+1):(home(),popNew()),i+1<TUT.length?'आगे ➡️':'🚀 शुरू करो')}
-function settings(){tab='h';hud();say('सेटिंग ⚙️');$('#m').innerHTML=`<h2>⚙️ सेटिंग</h2><div class="card"><button class="btn" data-edit="1">✏️ प्रोफ़ाइल बदलो (नाम, अवतार, दल)</button><button class="btn" data-x="tr:0">⏱ मेरा खेल-समय</button><button class="btn" data-x="tut:0">❓ कैसे खेलें (गाइड)</button></div><div class="card"><b>खेल की सेटिंग</b><div class="seg">${[['s','🐢 धीमा'],['n','🚶 सामान्य'],['f','🏃 तेज़'],['t','🚀 टर्बो']].map(x=>`<button class="chip ${spd==x[0]?'on':''}" data-x="spd:${x[0]}">${x[1]}</button>`).join('')}</div><div class="seg"><button class="chip" data-x="mus:0">${mu.on?'🎵 संगीत चालू':'🔇 संगीत बंद'}</button><button class="chip" data-x="snd:0">${sound?'🔊 आवाज़ चालू':'🔈 आवाज़ बंद'}</button></div></div><div class="card"><b>📖 हर खेल कैसे खेलें</b><div class="seg">${Object.keys(HELP).map(k=>`<button class="chip" data-x="hp:${k}">${GN[k]}</button>`).join('')}</div></div><div class="card"><a class="btn" style="background:#fff;text-align:center;text-decoration:none" href="privacy.html" target="_blank" rel="noopener">🔒 गोपनीयता / Privacy</a><button class="btn" style="background:#ff4f8b;color:#fff" data-x="del:0">🗑️ खाता हटाओ / नई शुरुआत</button><small>संस्करण ${APPV}</small></div><button class="btn" style="background:#fff" data-home="1">⬅️ वापस</button>`}
-XH.rf=()=>refreshAll();XH.set=()=>settings();XH.tr=()=>timeRpt();XH.tut=()=>tutorial(0);XH.mus=()=>{$('#mb').click();settings()};XH.snd=()=>{sound=!sound;settings()};XH.hp=k=>showHelp(k,true);XH.spd=k=>{spd=k;try{localStorage.setItem('sp',spd)}catch(e){}settings()};XH.note=i=>showNote(NTS[+i]);XH.tn=id=>tourney(id);
+function settings(){tab='h';hud();say('सेटिंग ⚙️');$('#m').innerHTML=`<h2>⚙️ सेटिंग</h2><div class="card"><button class="btn" data-edit="1">✏️ प्रोफ़ाइल बदलो (नाम, अवतार, दल)</button><button class="btn" data-x="tr:0">⏱ मेरा खेल-समय</button><button class="btn" data-x="tut:0">❓ कैसे खेलें (गाइड)</button></div><div class="card"><b>खेल की सेटिंग</b><div class="seg">${[['s','🐢 धीमा'],['n','🚶 सामान्य'],['f','🏃 तेज़'],['t','🚀 टर्बो']].map(x=>`<button class="chip ${spd==x[0]?'on':''}" data-x="spd:${x[0]}">${x[1]}</button>`).join('')}</div><div class="seg"><button class="chip" data-x="mus:0">${mu.on?'🎵 संगीत चालू':'🔇 संगीत बंद'}</button><button class="chip" data-x="snd:0">${sound?'🔊 आवाज़ चालू':'🔈 आवाज़ बंद'}</button><button class="chip" data-x="lite:0">${lite()?'⚡ हल्का मोड: चालू':'✨ हल्का मोड: बंद'}</button></div></div><div class="card"><b>📖 हर खेल कैसे खेलें</b><div class="seg">${Object.keys(HELP).map(k=>`<button class="chip" data-x="hp:${k}">${GN[k]}</button>`).join('')}</div></div><div class="card"><a class="btn" style="background:#fff;text-align:center;text-decoration:none" href="privacy.html" target="_blank" rel="noopener">🔒 गोपनीयता / Privacy</a><button class="btn" style="background:#ff4f8b;color:#fff" data-x="del:0">🗑️ खाता हटाओ / नई शुरुआत</button><small>संस्करण ${APPV}</small></div><button class="btn" style="background:#fff" data-home="1">⬅️ वापस</button>`}
+XH.rf=()=>refreshAll();XH.lite=()=>{st.lite=!lite();save();document.body.classList.toggle('lite',st.lite);settings()};XH.set=()=>settings();XH.tr=()=>timeRpt();XH.tut=()=>tutorial(0);XH.mus=()=>{$('#mb').click();settings()};XH.snd=()=>{sound=!sound;settings()};XH.hp=k=>showHelp(k,true);XH.spd=k=>{spd=k;try{localStorage.setItem('sp',spd)}catch(e){}settings()};XH.note=i=>showNote(NTS[+i]);XH.tn=id=>tourney(id);
 
 // ---------- my mistakes (textbook), reset, delete account
 const APPV='1.1';
@@ -310,7 +314,7 @@ function mineHtml(){const L=st.m.map((m,i)=>[m,i]).reverse();return`<div class="
 XH.mm=i=>{const m=st.m[+i];if(m&&m.ref)openRef(m.ref,null)};XH.md=i=>{st.m.splice(+i,1);save();book()};
 function resetLocal(){st.best={};st.b=[];st.xp=0;st.m=[];st.tb={};st.s=0;st.d='';st.dl='';st.tp=0}
 function askDelete(){modal('<h2>🗑️ खाता हटाओ / नई शुरुआत</h2><p>तुम्हारे अंक, रैंक, गलतियाँ और प्रोफ़ाइल मिट जाएँगे और तुम नए सिरे से शुरू करोगे। यह वापस नहीं होगा।</p><small>खेल-समय का रिकॉर्ड सुरक्षित रहता है ताकि रोज़ की सीमा बनी रहे।</small>',doDelete,'हाँ, मिटाओ',true)}
-async function doDelete(){say('मिटा रहा हूँ… ⏳');try{await NET.wipe(st.code)}catch(e){}try{localStorage.setItem('sk',JSON.stringify({u:st.u,wr:st.wr,v:4,rt:Date.now()}))}catch(e){}location.reload()}
+async function doDelete(){say('मिटा रहा हूँ… ⏳');try{await Promise.race([NET.wipe(st.code),new Promise(r=>setTimeout(r,6000))])}catch(e){}window.__nosave=true;clearTimeout(svt);try{localStorage.setItem('sk',JSON.stringify({u:st.u,wr:st.wr,v:4,rt:Date.now()}))}catch(e){}location.reload()}
 XH.del=askDelete;
 // ---------- shatadhatu textbook
 const shl=()=>SHD.filter(x=>!tb.q||(x.r+' '+x.m).includes(tb.q));
@@ -323,9 +327,14 @@ function refreshAll(){say('ताज़ा कर रहा हूँ… 🔄');
  setTimeout(()=>{if(g)return;if(tab=='l')board();else if(tab=='b')book();else if(onHome()||!st.n)home();say('ताज़ा हो गया ✅')},700)}
 function quitGame(){if(!g){stop();return home()}const s=g.score,n=g.name;modal(`<h2>🏁 खेल खत्म करें?</h2><p>⭐ ${s} अंक अभी तक सेव हो जाएँगे।${n=='दैनिक-चुनौती'?'<br><small>आज का स्कोर यही दर्ज होगा।</small>':''}</p>`,()=>{if(g&&g.name==n)fin(g.score,n)},'हाँ, खत्म करो',true)}
 (()=>{const b=document.createElement('button');b.id='rf';b.textContent='🔄';b.setAttribute('aria-label','ताज़ा करो / Refresh');b.onclick=refreshAll;document.querySelector('nav').appendChild(b)})();
+// ---------- safety net: a broken game must never freeze the screen
+function crash(m){try{console.warn('game error',m);if(!g)return;const s=g.score;stop();say('कुछ गड़बड़ हुई 🙈');$('#m').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:50px">🛠️</div><h2>कुछ गड़बड़ हो गई</h2><p>कोई बात नहीं, फिर से खेलो। (अंक: ⭐${s})</p><button class="btn" data-home="1">🏠 होम</button></div>`}catch(x){}}
+document.addEventListener('keydown',e=>{const t=e.target;if((e.key=='Enter'||e.key==' ')&&t.classList&&t.classList.contains('opt')&&t.onpointerdown){e.preventDefault();t.onpointerdown()}});
+addEventListener('error',e=>crash(e.message));addEventListener('unhandledrejection',e=>crash(String(e.reason)));
 // ---------- speed, music, exit
+const lowEnd=!!((navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)),lite=()=>st.lite===undefined?lowEnd:!!st.lite;let fps={n:0,s:0,l:0};
 const SPD={s:8,n:5.5,f:4,t:2.8};let spd=(()=>{try{return localStorage.getItem('sp')||'f'}catch(e){return'f'}})();
-const mu={on:(()=>{try{return localStorage.getItem('mu')!='0'}catch(e){return true}})(),ctx:null,t:0,i:0,timer:null,gain:null,walk:3};
+const mu={on:(()=>{try{const v=localStorage.getItem('mu');return v===null?!lowEnd:v!='0'}catch(e){return true}})(),ctx:null,t:0,i:0,timer:null,gain:null,walk:3};
 const PEN=[0,2,4,7,9],fq=s=>261.63*Math.pow(2,s/12);
 function mnote(f,t,d,type,v){const c=mu.ctx,o=c.createOscillator(),k=c.createGain();o.type=type;o.frequency.value=f;k.gain.setValueAtTime(v,t);k.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(k);k.connect(mu.gain);o.start(t);o.stop(t+d+.02)}
 function msched(){const c=mu.ctx;if(!c)return;const sp=60/(document.body.classList.contains('playing')?150:104)/2;while(mu.t<c.currentTime+.7){const i=mu.i++,root=[0,-3,-7,-5][(i>>3)&3];

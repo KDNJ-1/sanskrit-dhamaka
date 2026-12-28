@@ -6,3 +6,4 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL
  e.respondWith(caches.open(V).then(async c=>{const hit=await c.match(r);
   const net=fetch(r).then(res=>{if(res.ok){const o=hit&&(hit.headers.get('etag')||hit.headers.get('last-modified')),n=res.headers.get('etag')||res.headers.get('last-modified');c.put(r,res.clone());if(hit&&o&&n&&o!==n)self.clients.matchAll().then(cs=>cs.forEach(x=>x.postMessage('upd')))}return res}).catch(()=>hit);
   if(hit){e.waitUntil(net);return hit}return net}))});
+
